@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>직장인 체질 vs 사장님 체질 MBTI 게임</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --text: #111827;
+            --sub: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .header h1 {
+            font-size: 21px;
+            margin: 0 0 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--sub);
+            margin: 0;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            padding: 11px 8px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--sub);
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .btn {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 4px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        .quiz-panel {
+            display: none;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .quiz-panel.active {
+            display: block;
+        }
+
+        .q-step {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 12px;
+            line-height: 1.4;
+        }
+
+        .opt-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: #f9fafb;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .opt-btn:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 6px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .result-card {
+            display: none;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .top {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .mid {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .rank-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .nickname {
+            font-size: 14px;
+            color: var(--sub);
+            margin: 0 0 14px;
+        }
+
+        .box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .box strong {
+            display: block;
+            font-size: 12px;
+            color: var(--sub);
+            margin-bottom: 4px;
+        }
+
+        .compare-box {
+            display: none;
+            background: #fff7ed;
+            border: 1.5px solid #fdba74;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .compare-box.show {
+            display: block;
+        }
+
+        .compare-title {
+            font-weight: 800;
+            color: #c2410c;
+            margin-bottom: 4px;
+        }
+
+        .share-btn {
+            width: 100%;
+            margin-top: 6px;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: #fee500;
+            color: #191919;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎮 직장인 체질 vs 사장님 체질</h1>
+        <p>0.5초 선택 또는 4문항 20초 진단으로 내 순위 확인</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="tabDirect" onclick="switchTab('direct')">⚡ MBTI 바로 선택</button>
+        <button class="tab-btn" id="tabQuiz" onclick="switchTab('quiz')">⏱️ 4문항 20초 진단</button>
+    </div>
+
+    <div id="directPanel">
+        <div class="grid" id="mbtiGrid"></div>
+    </div>
+
+    <div class="quiz-panel" id="quizPanel">
+        <div class="q-step" id="qStep">문항 1 / 4</div>
+        <div class="q-text" id="qText"></div>
+        <div id="qOptions"></div>
+        <div class="quiz-meta">
+            <span id="baseHint">비교 기준: 미선택</span>
+            <button class="link-btn" onclick="resetQuiz()">처음부터 다시</button>
+        </div>
+    </div>
+
+    <div class="result-card" id="resultCard">
+        <span class="badge" id="tierBadge"></span>
+        <div class="rank-title" id="rankTitle"></div>
+        <div class="nickname" id="nickname"></div>
+
+        <div class="box">
+            <strong>분석</strong>
+            <span id="reason"></span>
+        </div>
+        <div class="box">
+            <strong>추천 포지션 / 대안</strong>
+            <span id="recommend"></span>
+        </div>
+
+        <div class="compare-box" id="compareBox">
+            <div class="compare-title">🔥 반전 비교 (단톡방 도발용)</div>
+            <div id="compareText"></div>
+        </div>
+
+        <button class="share-btn" onclick="copyResult()">카톡에 내 결과 복사하기</button>
+    </div>
+</div>
+
+<script>
+    const MBTI_DATA = [
+        {
+            type: "ISTJ",
+            rank: 1,
+            tier: "top",
+            tierLabel: "🥇 최상위 · 조직 최적화형",
+            nick: "청렴결백한 논리주의자",
+            reason: "급여노동자의 교과서. 정해진 규칙, 납기일, 결재 라인을 오차 없이 지키며 상사의 신뢰를 독차지합니다.",
+            rec: "대기업 관리·회계·감사·공기업·안정적 장기근속"
+        },
+        {
+            type: "ESTJ",
+            rank: 2,
+            tier: "top",
+            tierLabel: "🥇 최상위 · 조직 최적화형",
+            nick: "엄격한 관리자",
+            reason: "조직의 엔진이자 팀장 재질. 목표(KPI)가 떨어지면 사람과 일정을 돌려 기어코 결과를 뽑아냅니다.",
+            rec: "프로젝트 매니저(PM), 본부장·임원 승진 코스"
+        },
+        {
+            type: "ISFJ",
+            rank: 3,
+            tier: "top",
+            tierLabel: "🥇 최상위 · 조직 최적화형",
+            nick: "용감한 수호자",
+            reason: "대체 불가능한 실무 에이스. 동료와 상사의 필요를 미리 챙기며 안정적인 환경에서 빛을 발합니다.",
+            rec: "운영·총무·비서·지원 부서·안정적 전문 실무"
+        },
+        {
+            type: "ESFJ",
+            rank: 4,
+            tier: "top",
+            tierLabel: "🥇 최상위 · 조직 최적화형",
+            nick: "사교적인 외교관",
+            reason: "조직 내 인화와 소통의 핵심. 소속감과 인정이 보장되는 큰 조직의 분위기 메이커입니다.",
+            rec: "고객관리(CS), 홍보·마케팅, 인사(HR), 대외협력"
+        },
+        {
+            type: "ENTJ",
+            rank: 5,
+            tier: "top",
+            tierLabel: "🥈 상위 · 전략·조율형",
+            nick: "대담한 통솔자",
+            reason: "큰 자본과 시스템 위에서 권한을 위임받을 때 무섭게 성장합니다. 권한이 없으면 독립을 택합니다.",
+            rec: "임원·C레벨, 전략기획, 신사업 총괄"
+        },
+        {
+            type: "INTJ",
+            rank: 6,
+            tier: "top",
+            tierLabel: "🥈 상위 · 전략·조율형",
+            nick: "용의주도한 전략가",
+            reason: "복잡한 시스템을 설계하고 장기 전략을 짜는 데 최고입니다. 자율성이 보장된 환경이 필수입니다.",
+            rec: "IT 아키텍처, 연구소, 전략기획, 데이터 분석"
+        },
+        {
+            type: "ENFJ",
+            rank: 7,
+            tier: "top",
+            tierLabel: "🥈 상위 · 전략·조율형",
+            nick: "정의로운 사회운동가",
+            reason: "사람을 설득하고 동기를 부여해 팀 성과를 끌어올립니다. 회사의 비전에 공감할 때 충성도가 높습니다.",
+            rec: "조직문화·HRD, 팀 리더, 교육·강사"
+        },
+        {
+            type: "ISTP",
+            rank: 8,
+            tier: "top",
+            tierLabel: "🥈 상위 · 전략·조율형",
+            nick: "만능 재주꾼",
+            reason: "불필요한 회의·회식은 싫지만 기계·코드 등 문제가 터졌을 때 해결하는 실무 능력이 압도적입니다.",
+            rec: "고연봉 기술직, 엔지니어, 트러블슈터"
+        },
+        {
+            type: "INFJ",
+            rank: 9,
+            tier: "mid",
+            tierLabel: "🥉 중하위 · 조건부 적응형",
+            nick: "선의의 옹호자",
+            reason: "회사의 방향성이 가치관과 어긋나거나 의미 없는 반복 업무가 계속되면 속으로 빠르게 번아웃이 옵니다.",
+            rec: "전문 상담가, 1인 코칭, ESG·콘텐츠 창작자"
+        },
+        {
+            type: "ESTP",
+            rank: 10,
+            tier: "mid",
+            tierLabel: "🥉 중하위 · 조건부 적응형",
+            nick: "모험을 즐기는 사업가",
+            reason: "책상에 앉아 서류 보고하고 결재 기다리는 과정을 극도로 지루해합니다. 당장 눈앞의 딜이 중요합니다.",
+            rec: "인센티브 영업, 무역·중개업, B2B 영업, 실전 자영업"
+        },
+        {
+            type: "ESFP",
+            rank: 11,
+            tier: "mid",
+            tierLabel: "🥉 중하위 · 조건부 적응형",
+            nick: "자유로운 영혼의 연예인",
+            reason: "딱딱한 위계질서와 세세한 행정 처리에서 에너지를 크게 잃습니다. 사람과 즉흥적 반응이 있어야 삽니다.",
+            rec: "오프라인 매장, 쇼호스트·라이브커머스, 이벤트 기획"
+        },
+        {
+            type: "ISFP",
+            rank: 12,
+            tier: "mid",
+            tierLabel: "🥉 중하위 · 조건부 적응형",
+            nick: "호기심 많은 예술가",
+            reason: "강한 실적 압박, 갈등 상황, 눈치 보며 맞춰야 하는 조직 문화에 취약합니다.",
+            rec: "공방·카페 소규모 자영업, 디자인·영상 프리랜서"
+        },
+        {
+            type: "INTP",
+            rank: 13,
+            tier: "low",
+            tierLabel: "🔥 최하위 · 비직장인·독립형",
+            nick: "논리적인 사색가",
+            reason: "비효율적인 관행과 권위적인 상사를 논리적으로 납득하지 못합니다. 출퇴근·잡무에 에너지를 다 씁니다.",
+            rec: "1인 개발자·SaaS 창업, 알고리즘 트레이더, 기술 자문"
+        },
+        {
+            type: "ENFP",
+            rank: 14,
+            tier: "low",
+            tierLabel: "🔥 최하위 · 비직장인·독립형",
+            nick: "재기발랄한 활동가",
+            reason: "아이디어는 폭발하지만 루틴·행정 업무가 약합니다. 매일 똑같은 시간표와 통제에 창의성이 죽습니다.",
+            rec: "콘텐츠 크리에이터, 마케팅 대행 대표, 신사업 창업"
+        },
+        {
+            type: "INFP",
+            rank: 15,
+            tier: "low",
+            tierLabel: "🔥 최하위 · 비직장인·독립형",
+            nick: "열정적인 중재자",
+            reason: "수익성과 효율만 따지는 차가운 회사 생리와 경쟁에 감정적 상처를 많이 받습니다.",
+            rec: "작가·일러스트레이터, 독립출판, 취향 기반 1인 스토어"
+        },
+        {
+            type: "ENTP",
+            rank: 16,
+            tier: "low",
+            tierLabel: "🔥 최하위 · 비직장인·독립형",
+            nick: "뜨거운 논쟁을 즐기는 변론가",
+            reason: "\"위에서 시키니까 해라\"를 가장 못 참는 유형. 규칙의 허점이 보이면 그대로 따르지 않고 새 판을 짭니다.",
+            rec: "연쇄 창업가, 비즈니스 모델(BM) 설계, 투자·자산운용, AI 자동화 사업"
+        }
+    ];
+
+    const QUESTIONS = [
+        {
+            axis: 0,
+            text: "주말에 에너지가 충전되는 쪽은?",
+            a: {label: "사람들과 어울리고 판을 벌인다", val: "E"},
+            b: {label: "혼자 조용히 쉬거나 내 할 일을 한다", val: "I"}
+        },
+        {
+            axis: 1,
+            text: "새 사업·업무를 볼 때 먼저 보이는 건?",
+            a: {label: "당장 돌아가는 숫자와 매뉴얼·현실", val: "S"},
+            b: {label: "구조의 허점, 가능성, 새 판의 그림", val: "N"}
+        },
+        {
+            axis: 2,
+            text: "팀원이 실수했을 때 첫 반응은?",
+            a: {label: "원인과 프로세스부터 뜯어고친다", val: "T"},
+            b: {label: "상처받지 않았는지 분위기부터 챙긴다", val: "F"}
+        },
+        {
+            axis: 3,
+            text: "일정과 결재 라인이 잡힌 상태라면?",
+            a: {label: "계획대로 착착 진행되는 게 편하다", val: "J"},
+            b: {label: "상황 봐가며 유연하게 트는 게 낫다", val: "P"}
+        }
+    ];
+
+    const mapByType = Object.fromEntries(MBTI_DATA.map(d => [d.type, d]));
+    let originalSelected = null;
+    let currentResult = null;
+    let lastSource = "direct";
+    let qIndex = 0;
+    let answers = [];
+
+    const grid = document.getElementById("mbtiGrid");
+    MBTI_DATA.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.dataset.type = item.type;
+        btn.innerText = item.type;
+        btn.onclick = () => {
+            originalSelected = item;
+            lastSource = "direct";
+            updateBaseHint();
+            highlightDirectBtn(item.type);
+            renderResult(item, null);
+        };
+        grid.appendChild(btn);
+    });
+
+    function switchTab(mode) {
+        const isQuiz = mode === "quiz";
+        document.getElementById("tabDirect").classList.toggle("active", !isQuiz);
+        document.getElementById("tabQuiz").classList.toggle("active", isQuiz);
+        document.getElementById("directPanel").style.display = isQuiz ? "none" : "block";
+        document.getElementById("quizPanel").classList.toggle("active", isQuiz);
+        if (isQuiz) renderQuestion();
+    }
+
+    function highlightDirectBtn(type) {
+        document.querySelectorAll(".btn").forEach(b => b.classList.toggle("active", b.dataset.type === type));
+    }
+
+    function updateBaseHint() {
+        document.getElementById("baseHint").innerText = originalSelected
+            ? `비교 기준: 원래 ${originalSelected.type} (${originalSelected.rank}위)`
+            : "비교 기준: 미선택";
+    }
+
+    function renderQuestion() {
+        const q = QUESTIONS[qIndex];
+        document.getElementById("qStep").innerText = `문항 ${qIndex + 1} / ${QUESTIONS.length}`;
+        document.getElementById("qText").innerText = q.text;
+        const box = document.getElementById("qOptions");
+        box.innerHTML = "";
+        [q.a, q.b].forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerText = opt.label;
+            btn.onclick = () => answerQuestion(opt.val);
+            box.appendChild(btn);
+        });
+    }
+
+    function answerQuestion(val) {
+        answers.push(val);
+        if (qIndex < QUESTIONS.length - 1) {
+            qIndex++;
+            renderQuestion();
+        } else {
+            const diagnosedType = answers.join("");
+            const diagnosedItem = mapByType[diagnosedType] || MBTI_DATA[15];
+            lastSource = "quiz";
+            renderResult(diagnosedItem, originalSelected);
+        }
+    }
+
+    function resetQuiz() {
+        qIndex = 0;
+        answers = [];
+        renderQuestion();
+    }
+
+    function renderResult(item, baseItem) {
+        currentResult = item;
+        const badge = document.getElementById("tierBadge");
+        badge.className = `badge ${item.tier}`;
+        badge.innerText = item.tierLabel;
+
+        document.getElementById("rankTitle").innerText = `${item.rank}위 · ${item.type}`;
+        document.getElementById("nickname").innerText = item.nick;
+        document.getElementById("reason").innerText = item.reason;
+        document.getElementById("recommend").innerText = item.rec;
+
+        const compareBox = document.getElementById("compareBox");
+        const compareText = document.getElementById("compareText");
+        if (lastSource === "quiz" && baseItem && baseItem.type !== item.type) {
+            const diff = item.rank - baseItem.rank;
+            const dir = diff > 0 ? `사장 체질로 ${diff}계단 하락` : `직장인 체질로 ${Math.abs(diff)}계단 상승`;
+            compareText.innerText = `원래 알던 유형 ${baseItem.type} (${baseItem.rank}위) vs 방금 나온 체질 ${item.type} (${item.rank}위) → ${dir}!`;
+            compareBox.classList.add("show");
+        } else {
+            compareBox.classList.remove("show");
+            compareText.innerText = "";
+        }
+
+        document.getElementById("resultCard").classList.add("show");
+    }
+
+    function copyResult() {
+        if (!currentResult) return;
+        let text = `[직장인 vs 사장님 MBTI 결과]\n내 결과: ${currentResult.type} (${currentResult.rank}위/16위)\n${currentResult.tierLabel}\n👉 ${currentResult.reason}\n💡 추천: ${currentResult.rec}`;
+        if (lastSource === "quiz" && originalSelected && originalSelected.type !== currentResult.type) {
+            text += `\n🔥 반전: 원래 ${originalSelected.type}(${originalSelected.rank}위) vs 진단 ${currentResult.type}(${currentResult.rank}위) — 인정 못 하면 나와봐!`;
+        }
+        navigator.clipboard.writeText(text)
+            .then(() => alert("결과가 복사되었습니다! 카톡방에 붙여넣기 하세요."))
+            .catch(() => alert("복사에 실패했습니다. 직접 캡처해서 공유해 주세요."));
+    }
+</script>
+</body>
+</html>
